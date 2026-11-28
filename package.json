@@ -1,14 +1,30 @@
 {
   "name": "lagdoctor",
-  "version": "1.0.0",
-  "description": "Zero-dependency game server lag & crash log profiler for Minecraft (Paper/Purpur/Folia/Spark), FiveM, Rust & Palworld (CLI + --mcp + SKILL.md)",
+  "version": "1.1.0",
+  "description": "Zero-dependency game server lag, CPU steal & crash log profiler for Minecraft (Paper/Purpur/Folia/Spark), FiveM, Rust, Palworld & Project Zomboid (CLI + --mcp + SKILL.md)",
   "type": "module",
+  "main": "./src/index.mjs",
   "bin": {
     "lagdoctor": "./bin/lagdoctor.mjs"
   },
   "scripts": {
     "test": "node --test"
   },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "minecraft",
+    "fivem",
+    "game-server",
+    "lag",
+    "tps",
+    "zgc",
+    "spark",
+    "mcp",
+    "diagnostics"
+  ],
   "license": "MIT",
-  "repository": "github:lostprotocol212/lagdoctor"
+  "repository": "github:lostprotocol212/lagdoctor",
+  "homepage": "https://serversareup.com/tools/game-log-analyzer"
 }

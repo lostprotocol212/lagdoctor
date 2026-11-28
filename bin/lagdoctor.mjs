@@ -1,20 +1,88 @@
 #!/usr/bin/env node
-import fs from 'node:fs';
-import readline from 'node:readline';
-import { analyzeGameLog } from '../src/index.mjs';
+import {
+  VERSION,
+  analyzeGameLog,
+  formatReport,
+  readBoundedLogTail,
+  recommendJvmFlags,
+  startMcpServer,
+} from '../src/index.mjs';
+
 const args = process.argv.slice(2);
+
+function printHelp() {
+  console.log(`lagdoctor v${VERSION} — Game server lag, CPU steal & crash log profiler
+
+Usage:
+  lagdoctor <logfile> [options]          Profile game console/latest.log (tails last 10 MB)
+  cat latest.log | lagdoctor [options]   Profile log stream from stdin
+  lagdoctor --flags [--ram 8]            Generate headroom-safe ZGC / G1GC launch flags
+  lagdoctor --mcp                        Run lagdoctor as stdio MCP server
+
+Options:
+  --game <name>          Hint game engine (minecraft, fivem, rust, palworld, zomboid)
+  --ram <gb>             Container/VM RAM in GB for JVM heap calculation (default 8)
+  --java <version>       Java major version for GC flags (default 21)
+  --json                 Emit structured JSON report
+  --share                Emit copy-paste Markdown table for Discord / Reddit / GitHub
+  --flags                Print recommended JVM flags only
+  --version, -v          Print version
+  --help, -h             Show help`);
+}
+
+function readOption(flag) {
+  const idx = args.indexOf(flag);
+  if (idx !== -1 && args[idx + 1] && !args[idx + 1].startsWith('-')) return args[idx + 1];
+  return undefined;
+}
+
+if (args.includes('--version') || args.includes('-v')) {
+  console.log(VERSION);
+  process.exit(0);
+}
+
+if (args.includes('--help') || args.includes('-h')) {
+  printHelp();
+  process.exit(0);
+}
+
 if (args.includes('--mcp')) {
-  const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
-  rl.on('line', (line) => {
-    if (!line.trim()) return;
-    const req = JSON.parse(line);
-    const respond = (result) => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: req.id ?? null, result }) + '\n');
-    if (req.method === 'initialize') return respond({ protocolVersion: '2024-11-05', serverInfo: { name: 'lagdoctor', version: '1.0.0' }, capabilities: { tools: {} } });
-    if (req.method === 'tools/list') return respond({ tools: [{ name: 'analyze_game_log', description: 'Diagnose Minecraft, FiveM, Rust & Palworld tick hitches, OOMs, and CPU steal', inputSchema: { type: 'object', properties: { logText: { type: 'string' } }, required: ['logText'] } }] });
-    if (req.method === 'tools/call') return respond({ content: [{ type: 'text', text: JSON.stringify(analyzeGameLog(req.params?.arguments?.logText || ''), null, 2) }] });
+  startMcpServer();
+} else if (args.includes('--flags')) {
+  const rec = recommendJvmFlags({
+    ramGb: Number(readOption('--ram')) || 8,
+    javaVersion: Number(readOption('--java')) || 21,
   });
+  if (args.includes('--json')) console.log(JSON.stringify(rec, null, 2));
+  else console.log(`${rec.gcProfile} (${rec.recommendedHeapGb}G heap / ${rec.headroomGb}G OS headroom):\n${rec.command}`);
 } else {
-  const file = args.find((a) => !a.startsWith('-'));
-  const raw = file ? fs.readFileSync(file, 'utf8') : fs.readFileSync(0, 'utf8');
-  console.log(JSON.stringify(analyzeGameLog(raw), null, 2));
+  const skipIndices = new Set();
+  for (const f of ['--game', '--ram', '--java']) {
+    const idx = args.indexOf(f);
+    if (idx !== -1) {
+      skipIndices.add(idx);
+      skipIndices.add(idx + 1);
+    }
+  }
+  const file = args.find((a, idx) => !skipIndices.has(idx) && !a.startsWith('-'));
+
+  if (!file && process.stdin.isTTY) {
+    printHelp();
+    process.exit(0);
+  }
+
+  const { text } = readBoundedLogTail(file);
+  const report = analyzeGameLog(text, {
+    gameHint: readOption('--game'),
+    ramGb: Number(readOption('--ram')) || 8,
+    javaVersion: Number(readOption('--java')) || 21,
+  });
+
+  if (args.includes('--json')) {
+    console.log(JSON.stringify(report, null, 2));
+  } else if (args.includes('--share') || args.includes('--markdown')) {
+    console.log(report.shareMarkdown);
+  } else {
+    console.log(formatReport(report));
+  }
 }
