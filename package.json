@@ -1,0 +1,14 @@
+{
+  "name": "lagdoctor",
+  "version": "1.0.0",
+  "description": "Zero-dependency game server lag & crash log profiler for Minecraft (Paper/Purpur/Folia/Spark), FiveM, Rust & Palworld (CLI + --mcp + SKILL.md)",
+  "type": "module",
+  "bin": {
+    "lagdoctor": "./bin/lagdoctor.mjs"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "repository": "github:lostprotocol212/lagdoctor"
+}
