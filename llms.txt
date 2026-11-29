@@ -1,0 +1,5 @@
+# lagdoctor v1.2.0
+
+Zero-dependency game server lag & crash log profiler with SARIF 2.1.0 output and JVM ZGC sizing.
+- CLI: lagdoctor <logfile> [--share|--sarif|--json|--flags --ram 8]
+- MCP: lagdoctor --mcp

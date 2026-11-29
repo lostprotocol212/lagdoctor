@@ -1,0 +1,27 @@
+name: 'lagdoctor Game Server Log Profiler'
+description: 'Profile Minecraft, FiveM, Rust & Palworld console logs for TPS stalls, OOMs, culprit mods & security probes'
+author: 'Servers Are Up LLC'
+inputs:
+  log-file:
+    description: 'Path to latest.log or console log excerpt'
+    required: true
+  ram-gb:
+    description: 'Container RAM in GB for JVM ZGC headroom sizing'
+    required: false
+    default: '8'
+  fail-on:
+    description: 'Failure severity threshold (critical, high, medium, none)'
+    required: false
+    default: 'none'
+runs:
+  using: 'composite'
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - shell: bash
+      run: |
+        node "${{ github.action_path }}/bin/lagdoctor.mjs" "${{ inputs.log-file }}" --ram "${{ inputs.ram-gb }}" --fail-on "${{ inputs.fail-on }}"
+branding:
+  icon: 'activity'
+  color: 'blue'

